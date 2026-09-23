@@ -102,17 +102,22 @@ prompts sign-in recovery; returning as a different account cannot apply the old
 draft. Changing the API endpoint clears account and dataset state. Locally staged
 review-revision decisions do not survive reload.
 
-Saved workflow reasons identify their action, object or workflow, author, and
-time. Earlier and superseded feedback is labeled as history. Dismissal lasts for
-the opened image context. Historical missing-object locations are read-only;
-create the missing annotation to correct current work. Inspector return-to-review
-reasons are recorded but are not yet shown in these notices.
+Saved feedback shows only reasons matching the active image and workflow, newest
+first. The event, explanation, workflow, and current or historical status remain
+visible. The author row shows a GitHub username and avatar when available, or
+Unknown author; **Additional info** reveals object identity and UTC time. Earlier
+and superseded feedback stays labeled as history. Dismissal lasts for the opened
+context; reloading or reopening can show the feedback again. Historical
+missing-object locations are read-only; create the missing annotation to correct
+current work. Inspector return-to-review reasons are recorded but are not yet
+shown in these notices.
 
-The header shows users with active leases, including their active dataset names.
-These names are visible across dataset-role boundaries to signed-in users.
-Presence does not grant dataset access or renew work. The connection dot exposes
-text details: green for a successful connection, yellow for checking, temporary
-failure, saving or unsaved work, and red for sustained connection or save errors.
+Annotation and review headers show users with active leases, including their
+active dataset names. These names are visible across dataset-role boundaries to signed-in users.
+Presence does not grant dataset access or renew work. Every authenticated view
+polls presence and shows the connection dot. Its text details explain green for
+a successful connection, yellow for checking, temporary failure, saving or unsaved
+work, and red for sustained connection or save errors.
 Closing the browser does not immediately release its leases.
 
 See [current limitations](https://github.com/HULKs/labello/wiki/Current-limitations) before relying on offline work,

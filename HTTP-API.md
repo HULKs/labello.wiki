@@ -155,6 +155,8 @@ decisions count on commit and retain earlier activity. Clients
 calculate periods, ranks, and acceptance percentages. Existing response fields,
 authorization, and persisted formats remain unchanged.
 
+Clients derive streaks from contributor labeling and review history.
+
 Role mutation retains bootstrap-administrator protections implemented by the
 handler; a data administrator cannot use this route to bypass those rules.
 
@@ -265,13 +267,18 @@ records and contributor activity remain available through their existing APIs.
 ### Saved workflow reasons
 
 `GET /datasets/{dataset_id}/images/{image_id}/reasons` requires a session and any
-role in that dataset, matching image-state access. It returns `WorkflowReason[]`
+role in that dataset, matching image-state access. It returns `WorkflowReasonEntry[]`
 projected from one authoritative event-log snapshot. Each entry identifies the
 image, event sequence/ID, actor, timestamp, action, optional workflow and object
 identities, optional text and structured exclusion category. Optional
 `reviewDecision` preserves the recorded decision for review and revised-review
 comments; absent values remain neutral comments rather than inferred rejections.
-This is read-only transport metadata, not a persisted-event change. `currentRound`,
+The existing reason fields remain at the top level. Each entry additionally has
+an optional `author` with `githubLogin` and `githubUserId`, resolved from current
+server account data for that event's actor. Missing accounts produce `null`;
+local accounts can have null GitHub fields. No account timestamps, display names,
+roles, or unrelated accounts are included. Older responses without `author`
+remain readable. This read-only transport metadata changes no persisted event. `currentRound`,
 `superseded` and `currentExclusion` describe that snapshot's relevance. Historical
 entries remain ordered by source event, with copied exclusion sources and the
 legacy correction's identical review comment deduplicated. Blank text and known
@@ -296,7 +303,7 @@ inside the existing optional submission reason and retain its 2000-byte limit.
 | `POST /datasets/{dataset_id}/assignments/complete` | Assigned annotator | `AssignmentActionRequest` → `Assignment` |
 | `POST /datasets/{dataset_id}/assignments/reopen` | Owner of exact prior annotation or eligible review assignment | `AssignmentActionRequest` → `Assignment` |
 | `GET /datasets/{dataset_id}/images/{image_id}` | Any role | No input → `ImageState` |
-| `GET /datasets/{dataset_id}/images/{image_id}/reasons` | Any role | No input → `WorkflowReason[]`; see [saved reasons](#saved-workflow-reasons) |
+| `GET /datasets/{dataset_id}/images/{image_id}/reasons` | Any role | No input → `WorkflowReasonEntry[]`; see [saved reasons](#saved-workflow-reasons) |
 | `POST /datasets/{dataset_id}/images/{image_id}/return-to-review` | Reviewer or data admin | `ReturnToReviewRequest` → `ImageState`; exact sequence, atomic selected workflows |
 | `GET /datasets/{dataset_id}/images/{image_id}/record` | Any role | No input → `ImageRecord` |
 | `GET /datasets/{dataset_id}/images/{image_id}/file` | Any role | No input → original image bytes and stored media type |
@@ -370,8 +377,18 @@ All dataset members may list indexed images and read their previews and current
 annotations, including completed images outside their assignment queue. Search,
 workflow, class and workflow-status predicates apply before pagination. With no
 workflow/class/status filter, only the requested page loads annotation state;
-search and ordering use the image index. State-dependent filters still inspect
-all matching images before selecting the page. Browsing
+search and ordering use the image index. State-dependent filters evaluate
+rebuildable, process-local per-image summaries before selecting the page.
+A cold summary loads authoritative image state once;
+subsequent queries reuse it until that image changes. Configuration defaults and
+image records come from the current request, not cached workflow definitions.
+A workflow filter identifies configured workflow status, including Pending on
+unannotated images; selecting a workflow alone need not reduce the image count.
+With All workflows, Completed requires every currently configured workflow
+(including disabled workflows) to be Completed, and a dataset without workflows
+matches no completed images. Historical workflow IDs do not affect this check.
+With a specific workflow selected, Completed checks only that workflow. Other
+status filters match any workflow when no workflow is selected. Browsing
 and changing overlay visibility require no assignment and append no events.
 
 `POST /datasets/{dataset_id}/images/{image_id}/return-to-review` requires a
@@ -407,9 +424,10 @@ is verified against its authoritative BLAKE3 hash before every cache read.
 Responses use `Cache-Control: private, no-store`; encoded dimension and profile
 headers are exposed by credentialed CORS. Encoded responses are at most 16 MiB.
 Limits are configured under [previews](https://github.com/HULKs/labello/wiki/Configuration#image-preview-limits).
-Oversized source/pixel/decoder requests return 413; busy workers, exhausted cache
-quota, or stale source identity return 409; unsupported/unavailable sources and
-decoding failures return 422; unavailable cache/encoder failures return 500.
+Oversized source/pixel/decoder requests return 413; full preview admission queues,
+cache ownership conflicts, exhausted cache quota, or stale source identity return
+409; unsupported/unavailable sources and decoding failures return 422;
+unavailable cache/encoder failures return 500.
 Errors never include source paths or decoder text.
 
 `ImageApi::get_encoded_image_preview` returns `EncodedImagePreview`, separate

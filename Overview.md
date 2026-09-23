@@ -24,7 +24,7 @@ images, annotations, reviews, and audit history on the filesystem.
   [round-trip guarantees](https://github.com/HULKs/labello/wiki/Dataset-export).
 - Convert imported boxes into skeletons through guided migration, with recorded
   exclusions and linked boxes for newly discovered objects.
-- Track task completion, contributor activity, scores, and leaderboards. Download
+- Track task completion, contributor activity, scores, streaks, and leaderboards. Download
   annotation snapshots and retain replayable event history.
 
 ## Run locally

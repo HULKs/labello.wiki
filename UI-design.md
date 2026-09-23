@@ -56,14 +56,24 @@ the user workflow.
   cards and stacked fields on Compact layouts. Keep forms and pages bounded.
 - Truncate or wrap long content deliberately; expose the complete value by
   tooltip or accessibility text.
+- Dataset inspector filter menus use compact 32-point choices inside standard
+  44-point triggers. Workflow-type icons, class-color markers and status symbols
+  support the full accessible choice names; truncated labels retain tooltips.
+  Menus use the available viewport height instead of an arbitrary fixed height,
+  and scroll only when their contents cannot fit. This density exception applies
+  to the inspector's workflow, class and status choices.
 
 ## State and safety
 
 - Each remote region shows one base state: initial loading, loaded, empty,
   initial failure with Retry, loaded while refreshing, or loaded and stale after
   refresh failure.
-- Never show empty content while loading, zero placeholders after failure, or
-  stale data without a marker. Keep loaded data visible during refresh.
+- Keep loaded data visible during refresh. View-specific bars start blank with
+  their layout space reserved. Within the same view and workflow, retain their
+  last loaded contents during image navigation and disable retained controls.
+  Loading feedback belongs in the image region. Never show zero placeholders
+  after failure or present retained contents as newly loaded data. The global
+  top bar stays visible and keeps its layout during loads.
 - Put validation and failures in the affected field, section, or page. Reserve
   global notices for cross-screen events.
 - Hide account-scoped content while authentication is unresolved. Clear stale
@@ -85,8 +95,9 @@ the user workflow.
   keyboard events before other controls process them.
 - Use a danger action plus concise confirmation for destructive work. Never use
   double-click as confirmation.
-- Preserve 44-point targets, visible focus, tooltips, associated field labels,
-  and complete, contextual AccessKit names.
+- Preserve 44-point targets, except for the inspector menu choices and compact
+  saved-feedback disclosure specified here. Preserve visible focus, tooltips,
+  associated field labels, and complete, contextual AccessKit names.
 - Expose selected, open, disabled, loading, and modal states semantically. Never
   rely on color alone; retain text, stroke, pattern, thickness, handle, or shape
   cues.
@@ -184,8 +195,15 @@ has been recorded.
   The second-bar indicator leads with position or Image overview and toggles
   Inspector, which starts closed. Size it to measured text/icon width; truncate
   identity with full accessible details, but wrap type and phase. The shell
-  reserves their actual height. Loading/stale/missing targets clear old identity;
-  preview failure is separate from valid target context.
+  reserves their actual height. Same-view image loads retain the complete
+  previous bar presentation, including control placement and summary dimensions.
+  Identity, phase and actions update together when the next image is ready.
+  First load and changes of view, workflow, dataset or account show blank reserved
+  bars. Empty or failed loads discard retained presentation; preview failure
+  remains separate from valid target context. Never pair old identity with a
+  new phase. The global header keeps its navigation, utilities and layout during
+  loads. The dataset inspector reserves its context row during initial gallery
+  loading and retains fixed controls across image loads.
   On Compact, keep Inspector, Refocus, Fit, and Workflow in one top row. Keep
   Previous image, Previous object, Discard changes, and Skip visible below the
   decision and Next object/Overview controls. Added migration objects also expose
@@ -208,16 +226,24 @@ has been recorded.
   Compact availability feedback uses the truncatable identity line without
   displacing type/phase or adding a row. Short viewports retain identity, phase,
   and useful canvas height; migration bars remove spare padding.
-- **Saved reasons:** share the persistent, dismissible notification area with
-  workflow-change notices. Lead with the actual event, such as Review rejected
-  or Reviewer corrections saved, and the explanation. Do not put a generic
-  Reason heading or accordion above the message. Keep workflow, object, author
-  and date secondary; label earlier feedback explicitly. Wrap long explanations
-  in a bounded scroll area; at short heights the event title opens full feedback
-  in a bounded non-modal window. Use amber only for current rejection/exclusion
-  feedback, not routine history. Revisiting a completed review alone creates no notice. Dismissal
-  applies to the opened image context. Object and submission reason inputs name
-  their scope, optional/required rule and total byte limit; failures retain input.
+- **Saved reasons:** show only feedback matching the active image and workflow,
+  sharing the persistent, dismissible area with workflow-change notices. Lead
+  with the event and explanation at a four-point gap; keep the 44-point dismiss
+  target beside the content so it cannot inflate that gap. Use eight-point
+  grouping gaps, existing text roles and quiet borders. Keep workflow and status
+  visible, then a 24-point avatar with the GitHub username immediately to its right.
+  Reuse cached avatars and initials fallback; unavailable identity reads Unknown
+  author. Align Additional info to the right of that same 24-point author row.
+  Keep eight-point gaps above and below the row, without extra vertical button
+  padding. When expanded, object IDs and UTC timestamps use the full
+  content width below the row. The explanation itself never requires
+  expansion. Show message counts at the bottom. Keep earlier/replaced feedback
+  explicit and newest messages first. Wrap long explanations in a bounded scroll
+  area; at short heights the event title opens full feedback in a bounded non-modal
+  window. Use amber only for current rejection/exclusion feedback. Revisiting a
+  completed review alone creates no notice. Dismissal applies to the opened
+  context. Object and submission reason inputs retain their scope, validation
+  and input-preservation behavior.
 - **Skeleton outcomes:** present **Visible** and **Occluded** as selected
   coordinate-placement modes with one concise dynamic instruction. Present
   **Not present** as a coordinate-free outcome for one optional keypoint.
@@ -252,7 +278,7 @@ has been recorded.
   selector and Previous/Next day buttons with visible counts, alongside calendar
   hover details. At enlarged browser zoom, stack the modal header and selector
   labels. Compact rankings use a bounded sort picker, a 44-point direction
-  button, and wrapping score-first summaries. Keep history
+  button, and wrapping score-first summaries. Keep flame and day count beside each contributor. Keep history
   comparison controls below the metric choices and selected names in bounded rows.
   Show acceptance as a percentage with review counts.
   Show avatars beside names with initials

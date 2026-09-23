@@ -338,3 +338,20 @@ projection. Expiry is filtered on every cache read, independent of writes, and
 restart reconstructs the projection. A concurrent invalidation prevents a scan
 from publishing its cached result. Presence is a sampled view, not a transaction
 snapshot across datasets, and reading it never renews leases.
+
+## Inspector filter metadata
+
+The repository shares a process-local cache of per-image workflow statuses and
+active annotation class IDs. This is a disposable query projection, not an
+authoritative artifact. Initial access loads the event-validated image state;
+queries and writers share the per-image lock. Event publication invalidates the
+image summary before the atomic rename so cancellation, directory-sync failure,
+or a failed subsequent state-cache write cannot leave a stale summary. Explicit
+state repair also invalidates the summary. Concurrent cold reads coalesce through
+the image lock, and a changed image does not invalidate other images.
+
+Image-index saves discard summaries for removed identities. Record/path changes
+and configured Pending defaults are composed from current index/configuration
+values. Restart rebuilds summaries lazily. No schema, snapshot, import/export
+identity, or audit-history change is introduced. Warm filtering still evaluates
+lightweight metadata in memory; this does not claim constant-time queries.

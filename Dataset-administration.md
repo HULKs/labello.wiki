@@ -63,20 +63,37 @@ for a new dataset from supported YOLO or COCO ground truth.
 ## Inspect and return work to review
 
 Inspect is a read-only gallery for every dataset member. Search and filter by
-workflow, class, or status; scroll to load additional images. Previous/next
-navigation follows those filters. Toggle workflow, status, and geometry overlays
-without claiming or editing an assignment. Gallery filters stay in memory and
-reset on reload.
+workflow, class, or status. The matching image list loads automatically in batches;
+thumbnails load as they become visible. The gallery distinguishes the total match
+count from the loaded list and labels previous results while a new filter loads.
+Previous/next navigation follows those filters. Gallery filters stay in memory
+and reset on reload.
 
-Reviewers and data admins can select completed approval workflows and choose
-**Return to review**, with a required nonblank reason. Selection is independent
-of overlay visibility. All selected workflows must be enabled, completed, and
-free of a live assignment. A conflict leaves the whole selection unchanged.
+A workflow filter includes unannotated images with Pending status, so selecting
+a workflow alone may leave the count unchanged. **All workflows → Completed**
+requires every configured workflow, including disabled ones, to be completed;
+datasets without workflows match no completed images. Selecting one workflow
+checks only its status. Other status filters under All workflows match any
+workflow. Class filters match active annotations.
+
+Toggle workflow, status, and geometry overlays without claiming or editing an
+assignment. Boxes and skeletons use class colors and labels. A visible box supplies
+the label for its object group; hiding it restores labels on the visible keypoints.
+
+Reviewers and data admins use **Return to review** in the Overlays panel or drawer
+to select completed approval workflows and enter a nonblank reason of at most
+2000 UTF-8 bytes. Selection is independent of overlay visibility. All selected
+workflows must be enabled, completed, free of a live assignment, and have valid
+review targets. Disabled choices explain their exclusion through the adjacent
+info control. Imported ground truth has review disabled by default; enable
+approval review before returning its completed workflows. A conflict leaves the
+whole selection unchanged.
 
 Successful return preserves geometry and historical decisions, clears the final
 outcomes, and starts fresh review rounds. Every current object and full-image
 check needs a new decision. A failed request keeps the reason and exact retry
-identity. This action records audit history but currently sends no notification.
+identity. Discard or success clears the draft while keeping the controls available.
+This action records audit history but currently sends no notification.
 
 ## Statistics and scores
 
@@ -91,6 +108,11 @@ history controls compare contributors. Empty or unavailable data is distinct
 from zero activity. Acceptance percentages accompany review counts.
 [Scoring](https://github.com/HULKs/labello/wiki/Contribution-scoring) defines per-object rewards, daily tiers, focus bonuses,
 rejections, and the compressed displayed score.
+
+Daily streaks require 20 distinct image/task submissions or 30 reviews per dataset
+per UTC day. Flames and day counts appear beside contributors in the leaderboard
+and in the top bar. The top-bar flame opens Statistics. Streaks are derived from
+contributor history; reduced-motion settings suppress the goal animation.
 
 ## Snapshots and exports
 

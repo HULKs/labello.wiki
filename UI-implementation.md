@@ -33,7 +33,8 @@ dataset, import, and pending ownership before new requests start.
 | Module | Responsibility |
 | --- | --- |
 | `setup.rs` | Login, advanced connection, pre-authentication About, dataset setup and schema-copy preview |
-| `panels/app_bar.rs` | Measured global navigation, utilities, account controls, drawer collapse |
+| `panels/app_bar.rs` | Measured global navigation, utilities, account controls, drawer collapse; remains visible during loading |
+| `panels/loading_bars.rs` | Transient blank or retained view-specific bars during image loads |
 | `app/shell.rs` | Layout, persistent bottom action panel, resize repaint |
 | `panels/workspace.rs` | Canvas area, second-bar context, canvas controls |
 | `panels/workspace_actions.rs` | Workflow commands at every width, Previous image/object |
@@ -48,8 +49,17 @@ dataset, import, and pending ownership before new requests start.
 | `manual_migration.rs` | Migration cursor, discovery focus, companion reconciliation |
 | `workspace_canvas.rs` | Adapter from app state to reusable canvas |
 | `statistics.rs`, `statistics/leaderboard.rs` | Statistics modal, periods/ranks, podium, history and activity |
+| `statistics/streak.rs` | Daily flames and reduced-motion-aware goal animation from domain streak projections |
 | `avatar.rs`, `statistics/avatar.rs` | Shared bounded public-avatar cache and contributor rows |
 | `dataset_inspector` | Gallery, filters, preview scheduling, read-only canvas, return-to-review draft |
+
+`panels/loading_bars.rs` scopes retained presentation to auth/workspace epochs,
+view, dataset and selected workflow. It stores only display data and migration
+action descriptions, never assignments, image state, drafts or command ownership.
+Shell rendering refreshes it after accepted responses and navigation. Loading
+disables retained controls and keyboard actions. Empty/error completion and
+scope changes discard the presentation. The global app bar is outside this
+blank/retained policy.
 
 `canvas.rs` keeps public entry points; rendering, painting, interaction,
 hit-testing, and viewport geometry remain separate internal concerns. Painting
@@ -153,17 +163,28 @@ repaint. Keyboard focus scrolls content into view; fixed headers/popups keep the
 own placement.
 
 Domain owns [scoring](https://github.com/HULKs/labello/wiki/Contribution-scoring); storage selects focus and aggregates. UI never
-awards points. Annotation refreshes focus statistics each minute and hides expired
-or failed-refresh data. Dataset-owned state retains period, contributor/history
-selection, and activity day, clamping the day after period changes.
+awards points. Background statistics refresh runs every 30 seconds, or every three
+seconds while the modal is open. Saves, reviews and migration completions request
+an immediate refresh; in-flight requests coalesce into one follow-up. Existing
+epoch gates reject stale responses, and expired or failed-refresh focus data is
+hidden. Dataset-owned state retains period, contributor/history selection, streak
+sorting and activity day, clamping the day after period changes.
+
+Domain derives streaks from contributor history. `statistics/streak.rs` renders
+flames and reduced-motion-aware goal animation. The app-bar flame opens Statistics.
 
 `runtime.presence` binds samples to endpoint/account, one request, poll timing,
-and consecutive failures. Authenticated workspaces poll every ten seconds with
+and consecutive failures. Every authenticated view polls every ten seconds with
 an eight-second timeout; visibility return coalesces an immediate refresh. Epoch
 invalidation clears names without modifying drafts or assignments. Avatar loading
 shares bounded credential-free public GitHub requests and caches failures.
 Last-known presence survives one or two failures; three show unavailable until
-recovery. There is no automatic daily-count polling or daily-count footer.
+recovery. Annotation and review headers show active users; all authenticated
+headers show the same connection dot. Green means connected without a pending
+problem; yellow covers initial checking, one or two failed polls, saving, or
+unsaved edits; red covers three failures, save failure, or application/storage
+errors. Hover, activation, and keyboard focus expose the same details. Recovery
+clears connection failures immediately. Presence has no daily-count footer.
 
 ## Dataset inspector
 
@@ -172,18 +193,42 @@ clears its data and cancels transfers. Workspace preferences restore the destina
 gallery filters, scroll state, and return drafts are memory-only. Same-account
 recovery retains the reason and cancels obsolete reads.
 
-Filters apply before pagination. The gallery appends batches of up to 24; filter
-changes reset results and invalidate late replies. Failures preserve loaded
-results and require Retry. Virtualized rows allow two concurrent thumbnail reads
-and 24 cached textures. Selected images immediately reuse a thumbnail while
-state and Data Saver load independently. Selected-image previews take priority
-over new background thumbnails. Previous/next crosses loaded-page boundaries.
-Pan/zoom and intersecting workflow/status/type visibility never edit annotations.
+Filters apply before pagination under the [API rules](https://github.com/HULKs/labello/wiki/HTTP-API#dataset-inspection-and-return-to-review).
+Filter menus recalculate available viewport height each frame and scroll only
+when needed. Choices keep full accessible names without repeating them in hover
+tooltips. The gallery loads consecutive metadata batches of up to 100 without
+waiting for scrolling or previews. Counts distinguish matching images from the
+loaded list. Pending filter replacement labels the still-displayed previous
+results; accepted replacement resets the list, and obsolete replies are rejected.
+Failures preserve displayed results and require Retry.
 
-Return-to-review selection is independent of overlays. A pending request or entered
-reason guards navigation until completion/discard. Failure preserves the exact
-retry identity; refresh prepares a new identity while keeping the reason. Success
-or discard closes the form. Notification delivery is not implemented.
+Virtualized rows allow two concurrent thumbnail reads and 48 cached textures.
+Offscreen reads are cancelled and removed from request ownership before newly
+visible previews load. Selected images immediately reuse a thumbnail while state
+and Data Saver load independently. An uncached selection requests its thumbnail
+even outside the visible grid. Selected-image previews take priority over new
+background thumbnails. Previous/next crosses loaded-page boundaries. Pan/zoom
+and intersecting workflow/status/type visibility never edit annotations.
+
+Boxes and skeletons use class colors. A visible box supplies its object group's
+label; hiding boxes restores labels on visible keypoints. Labels use screen-space
+text, bounded two-line layout, full accessible names/tooltips, and canvas clipping.
+Opaque class-color backgrounds choose black or white text for at least 4.5:1
+contrast. Labels start inside the visible box corner when possible and move down
+to avoid crowding where space permits; a label can exceed a small box's width.
+
+Return-to-review controls remain available in the Overlays panel or drawer for
+reviewers/data admins. Full-width workflow-name buttons include type icons and
+selected state independently of overlay visibility. The domain's shared
+`return_to_review_block` policy supplies eligibility for boxes and skeletons;
+adjacent info controls expose exclusion reasons to pointer, keyboard, and
+assistive-technology users. Imported workflows default to review `None`, so
+completed imports need explicit approval configuration before return.
+
+A pending request or entered reason guards navigation until completion/discard.
+Failure preserves the exact retry identity; refresh prepares a new identity while
+keeping the reason. Success or discard clears the draft and keeps controls
+available. Notification delivery is not implemented.
 
 ## Import, export, and schema reuse
 
@@ -224,9 +269,25 @@ suppresses duplicate fallback; short layouts reserve inline space and reclaim th
 canvas inset. Loading/prefetch/retry keep the notice. Dismissal, explicit selection,
 auth/dataset changes, or leaving work clear it.
 
-`workflow_reasons.rs` owns image-scoped saved feedback. Assignment load fetches it
-with state/preview under the same ownership gate; failure fails that load. Newest
-messages lead, history stays labeled, and accepted reload installs a new context.
+`workflow_reasons.rs` owns image-and-workflow-scoped saved feedback. Assignment
+load fetches it with state/preview under the same ownership gate; failure fails
+that load. Only reasons matching both assignment identities are installed;
+unscoped reasons do not match, and no matching feedback means no notice. Optional
+public GitHub author identity arrives in the same API response without a
+Statistics visit. This transport enrichment changes no persisted event.
+
+Newest messages lead and earlier/replaced feedback stays explicit. The event and
+explanation remain visible, followed by workflow and status. A 24-point avatar
+and username share a row with the initially collapsed Additional info disclosure;
+expanded object identity and UTC time use the full width below it. The shared
+avatar cache and initials fallback avoid repeated downloads; unavailable login
+reads Unknown author. Message identity keeps disclosure state stable across
+redraws, and multiple-message counts appear at the bottom. Long explanations
+scroll; short viewports open full feedback from the event title in a bounded
+non-modal window. Dismissal lasts for the opened context; accepted reload or
+reopening installs a new one, and image/workflow/dataset/view changes clear it.
+Revisiting completed review alone creates no notice.
+
 Return-to-review reasons are not yet included. Object reasons survive navigation
 and browser recovery by annotation identity; reset/discard clears them. Submission
 combines labels, separators, and text under the existing 2000-byte limit without

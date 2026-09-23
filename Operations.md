@@ -298,9 +298,11 @@ identity; delivered pixels cannot be revoked from a client that already saw
 them. Normal browser image/prefetch references are cleared on session/endpoint
 changes and obsolete replies are ignored.
 
-Cache storage is finite and evicts old entries. A corrupt entry regenerates;
-unavailable storage or worker capacity produces a bounded error. Working-image
-loads use Data Saver and never automatically fetch a larger representation.
+Cache storage is finite and evicts old entries. A corrupt entry regenerates.
+Requests wait in separate bounded thumbnail and foreground queues; a full queue
+or unavailable cache produces an error. With at least two workers, thumbnails
+leave one slot available for foreground work. See [preview limits](https://github.com/HULKs/labello/wiki/Configuration#image-preview-limits).
+Working-image loads use Data Saver and never automatically fetch a larger representation.
 Logs contain only static preview failure categories, never encoded bytes,
 source paths, or decoder text.
 
