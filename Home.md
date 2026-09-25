@@ -10,6 +10,7 @@ any disagreement with the prose.
 | --- | --- |
 | [Getting started](https://github.com/HULKs/labello/wiki/Getting-started) | Local setup, first dataset, sign-in, connection troubleshooting |
 | [Annotation and review](https://github.com/HULKs/labello/wiki/Annotation-and-review) | Boxes, skeletons, controls, corrections, navigation, drafts |
+| [Stylus input](https://github.com/HULKs/labello/wiki/Stylus-input) | Pen controls, browser/device matrix, emulated checks, physical iPad procedure |
 | [Dataset administration](https://github.com/HULKs/labello/wiki/Dataset-administration) | Schema reuse, roles, image ingestion, inspection, statistics, snapshots |
 | [Dataset import](https://github.com/HULKs/labello/wiki/Dataset-import) | Supported YOLO/COCO profiles, source upload, planning, coverage, publication |
 | [Guided migration](https://github.com/HULKs/labello/wiki/Guided-migration) | Box-to-skeleton work, exclusions, discoveries, companion reconciliation |

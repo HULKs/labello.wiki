@@ -4,6 +4,7 @@
 - [Labello](https://github.com/HULKs/labello/wiki/Overview)
 - [Getting started](https://github.com/HULKs/labello/wiki/Getting-started)
 - [Annotation and review](https://github.com/HULKs/labello/wiki/Annotation-and-review)
+- [Stylus input](https://github.com/HULKs/labello/wiki/Stylus-input)
 - [Dataset administration](https://github.com/HULKs/labello/wiki/Dataset-administration)
 - [Dataset import](https://github.com/HULKs/labello/wiki/Dataset-import)
 - [Guided box-to-skeleton migration](https://github.com/HULKs/labello/wiki/Guided-migration)
