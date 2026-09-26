@@ -6,6 +6,7 @@
 - [Annotation and review](https://github.com/HULKs/labello/wiki/Annotation-and-review)
 - [Stylus input](https://github.com/HULKs/labello/wiki/Stylus-input)
 - [Dataset administration](https://github.com/HULKs/labello/wiki/Dataset-administration)
+- [Model prelabels](https://github.com/HULKs/labello/wiki/Model-prelabels)
 - [Dataset import](https://github.com/HULKs/labello/wiki/Dataset-import)
 - [Guided box-to-skeleton migration](https://github.com/HULKs/labello/wiki/Guided-migration)
 - [Dataset export](https://github.com/HULKs/labello/wiki/Dataset-export)

@@ -124,7 +124,14 @@ redacted logs. Clients must display the `x-request-id`, not raw internal state.
 | `GET /datasets/{dataset_id}/stats/me` | Any role | No user selector → `CurrentUserActivity` for the authenticated account and server UTC day; `Cache-Control: no-store` |
 | `GET /datasets/{dataset_id}/keybindings` | Any role | No input → authenticated user's `KeybindingSet` |
 | `PUT /datasets/{dataset_id}/keybindings` | Any role, same user | `KeybindingSet` → normalized `KeybindingSet` |
-| `POST /datasets/{dataset_id}/prelabel-suggestions` | Annotator; enabled config | `PrelabelSuggestionRequest` → `PrelabelSuggestion[]` |
+| `POST /datasets/{dataset_id}/prelabel-model-check` | Data admin | Unsaved `{ location }` managed filename → `PrelabelModelInspection`; control JSON limited to 4 KiB; no inference image, configuration save, or hint mutation |
+| `POST /datasets/{dataset_id}/prelabel-suggestions` | Annotator; enabled config | `PrelabelSuggestionRequest { imageId, taskId, configId }` → `PrelabelResponse` |
+| `GET /datasets/{dataset_id}/prelabel-retained` | Annotator | `PrelabelItemRequest { imageId, taskId }` → first compatible nonempty `RetainedPrelabels { configId, response }` in configuration order, or null; validates current bindings, expiry and reset state; never executes a model; private, no-store |
+| `GET /datasets/{dataset_id}/prelabel-generation` | Annotator | Image/task/config query → `PrelabelGeneration` |
+| `POST /datasets/{dataset_id}/prelabel-browser-result` | Annotator; enabled browser config | Signed grant and candidates → certified `PrelabelResponse` |
+| `GET /datasets/{dataset_id}/prelabels/{config_id}/model` | Dataset role; available config, or data admin | Managed ONNX bytes; private, no-store |
+| `GET /datasets/{dataset_id}/prelabel-management` | Data admin | No input → `PrelabelAdminState` |
+| `POST /datasets/{dataset_id}/prelabel-management` | Data admin | Preflight/start/cancel/retry/reset/resume command → `PrelabelAdminState` |
 
 `KeybindingSet.bindings` contains the primary chord for every active action.
 `panDragModifier` selects the modifier used with primary-button drag to pan and
@@ -181,8 +188,10 @@ the destination. Missing, unauthorized, or invalid sources fail creation;
 they never fall back to an empty schema.
 
 The copy preserves class and task IDs, names, class relationships, workflow
-settings, instructions text, skeleton definitions, and migration guide links.
-Tutorial example-image references and prelabel bindings are cleared. Images,
+settings, instructions text, and skeleton definitions. Manual box-guide migration
+configuration is cleared so copied skeleton tasks support ordinary annotation
+and their configured review flow without imported guide boxes or target sets.
+Tutorial example-image references and prelabel bindings are also cleared. Images,
 annotation/workflow history, source roles, ingestion paths, prelabel model
 configuration, and dataset balance settings are not copied. The destination
 keeps normal fresh-dataset identity, defaults, and initial administrator roles.
@@ -388,6 +397,27 @@ requires approval of every current object by this reviewer.
 remains in `ImageState`, snapshots and event replay. Raw event and admin repair
 commands cannot bypass substantive-correction requirements with `ReviewRecorded`
 rejections.
+
+### Assignment availability reasons
+
+`AssignmentAvailability` and each authorized `related` entry retain their
+`tasks` map of task IDs to booleans. An additive `reasons` map contains a bounded
+reason code for each unavailable task and no entries for available tasks. Older
+responses without this map remain readable; missing or unknown codes display a
+generic unavailable explanation. The codes are `balance_limit`, `review_disabled`,
+`empty_dataset`, `annotation_finished`, `nothing_awaiting_review`,
+`claimed_by_others`, `review_revision`, `import_excluded`, `review_finalized`,
+and `unavailable`.
+
+Task-level configuration and balance restrictions take precedence. Otherwise,
+any eligible image makes the task available. A specific image-level reason is
+reported only when all images have the same first restriction under the claim
+policy; mixed results use `unavailable`. Submitted and completed work needs no
+further annotation. Completed review work uses `review_finalized`; pending,
+in-progress and correction work uses `nothing_awaiting_review`. Availability is
+advisory and does not reserve work. Reasons share the same role checks, bounded
+scan, cache lifetime, and mutation invalidation as the boolean result. No actor,
+image, annotation, or import-source details are exposed by these codes.
 
 ## Dataset inspection and return to review
 
@@ -612,3 +642,24 @@ operations return 409; limits return 413; incompatible selections and invalid
 source geometry return 422; storage and verification failures return a safe
 500 category. Error messages exclude source paths and geometry. Preflight
 blockers and omissions are recorded in the job summary; see [export](https://github.com/HULKs/labello/wiki/Dataset-export).
+
+## Prelabel evidence
+
+`SessionInfo` from `GET /me` and `POST /auth/local-admin` includes
+`prelabelAvailable`, true only when the server has a configured prelabel service.
+This capability applies to server and browser execution. The UI reads it before
+showing prelabel controls or making hint requests; `false` is a normal disabled
+state. Clients default an absent field to false. Session responses remain
+`no-store`; reload the web app after changing server configuration. Dataset-role
+and CSRF checks still apply to prelabel operations.
+
+All unsafe prelabel requests use the normal session/CSRF/origin checks.
+`PrelabelResponse` includes generation, raw validated candidates, execution mode,
+prepared-result status, and an optional signed browser grant. The shared client
+filters candidates against its current annotation draft before display.
+`AnnotationBatchRequest.prelabelAcceptances` maps new annotation IDs to exact
+signed evidence. The server verifies it, constructs immutable prelabel origin,
+and writes a human accepted/edited revision through the existing assignment
+transaction. Raw client provenance cannot substitute for evidence. Historical
+prelabel revision sources remain readable. See [Model prelabels](https://github.com/HULKs/labello/wiki/Model-prelabels)
+for binding, reset, trust, resource limits, and failure behavior.

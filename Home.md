@@ -12,6 +12,7 @@ any disagreement with the prose.
 | [Annotation and review](https://github.com/HULKs/labello/wiki/Annotation-and-review) | Boxes, skeletons, controls, corrections, navigation, drafts |
 | [Stylus input](https://github.com/HULKs/labello/wiki/Stylus-input) | Pen controls, browser/device matrix, emulated checks, physical iPad procedure |
 | [Dataset administration](https://github.com/HULKs/labello/wiki/Dataset-administration) | Schema reuse, roles, image ingestion, inspection, statistics, snapshots |
+| [Model prelabels](https://github.com/HULKs/labello/wiki/Model-prelabels) | ONNX model supply, inference, selection, batch hints, reset and provenance |
 | [Dataset import](https://github.com/HULKs/labello/wiki/Dataset-import) | Supported YOLO/COCO profiles, source upload, planning, coverage, publication |
 | [Guided migration](https://github.com/HULKs/labello/wiki/Guided-migration) | Box-to-skeleton work, exclusions, discoveries, companion reconciliation |
 | [Dataset export](https://github.com/HULKs/labello/wiki/Dataset-export) | Selection, completeness, artifacts, preservation and round trips |

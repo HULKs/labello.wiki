@@ -148,7 +148,7 @@ another frozen state.
 
 Available presets are `dataset-gallery`, `dataset-inspection`, `annotation`, `presence`, `presence-fallback`, `setup`, `about`, `build-mismatch`,
 `build-unavailable`, `review`, `review-correction`,
-`admin`, `statistics`, `dialog-settings`, `dialog-transition`,
+`admin`, `prelabels-disabled`, `prelabels-disabled-annotation`, `statistics`, `dialog-settings`, `dialog-transition`,
 `dialog-admin-discard`, `setup-failure`, `admin-failure`,
 `statistics-failure`, `streak-lit`, `assignment-failure`, `image-failure`, `import-source`,
 `import-preflight`, `import-ready`, `import-running`, `import-failure`,
@@ -223,3 +223,7 @@ the context and action bars blank; next-image presets retain the preceding
 view's disabled bar presentation. They exercise the shared presentation owner,
 not live networking. Use Chromium with delayed responses for the actual request
 transition.
+
+The `workflow-availability` preset shows all ten server restriction icons,
+including a selected unavailable workflow, without image or annotation content.
+Use it to inspect disabled tooltips, marker alignment, and the workflow drawer.

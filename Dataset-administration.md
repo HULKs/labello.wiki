@@ -16,7 +16,12 @@ or inaccessible source fails creation without silently switching to an empty sch
 | Class and task IDs, names, relationships | Images, annotations, reviews, assignment history |
 | Workflow settings and instructions text | Source users, roles, ingestion paths, balance settings |
 | Skeleton specifications and ordered keypoints | Tutorial image references and prelabel bindings/models |
-| Migration guide links | Original dataset identity |
+| | Migration configuration and guide links, original dataset identity |
+
+Copied skeleton workflows use ordinary annotation and retain their review
+settings. They do not require imported guide boxes or migration confirmation.
+The source dataset keeps its migration configuration and history. This applies
+to newly created copies; existing datasets are not changed retroactively.
 
 The datasets are independent after creation. Matching IDs, unchanged definitions,
 and matching [export selections](https://github.com/HULKs/labello/wiki/Dataset-export#compatible-exports-from-copied-schemas)
@@ -36,7 +41,7 @@ configuration.
 | People | Assign annotator, reviewer, and data-admin roles; bootstrap-admin protections still apply |
 | Images | Configure relative filesystem roots, upload folders, run ingestion, inspect job results |
 | Schema | Define classes and box/skeleton tasks, keypoint order, workflow settings, and instructions |
-| Automation | Configure assignment balance and prelabels; model execution is currently a placeholder |
+| Automation | Configure assignment balance, models, and [dataset hint generation/removal](https://github.com/HULKs/labello/wiki/Model-prelabels) |
 | Backups | Create and download annotation snapshots |
 | Export | Preflight, build, inspect, cancel, and download private detection/pose jobs |
 
