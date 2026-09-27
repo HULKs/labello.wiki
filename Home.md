@@ -1,5 +1,7 @@
 # Labello documentation
 
+See the [product glossary](https://github.com/HULKs/labello/wiki/Product-glossary) for canonical UI actions and concepts.
+
 Start with [getting started](https://github.com/HULKs/labello/wiki/Getting-started), then choose the guide for your
 work. These pages describe the implemented application. Code and tests resolve
 any disagreement with the prose.

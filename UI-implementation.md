@@ -30,6 +30,11 @@ dataset, import, and pending ownership before new requests start.
 
 ## Rendering boundaries
 
+`glossary.rs` owns canonical presentation names and definitions;
+`glossary/shortcuts.rs` maps persisted action IDs to those names and their
+contextual help. Renderers share that catalog in both WASM and the native
+inspector. See the [product glossary](https://github.com/HULKs/labello/wiki/Product-glossary).
+
 | Module | Responsibility |
 | --- | --- |
 | `setup.rs` | Login, advanced connection, pre-authentication About, dataset setup and schema-copy preview |
@@ -42,8 +47,8 @@ dataset, import, and pending ownership before new requests start.
 | `panels/task_selector.rs` | Task selection; `workflow_marker.rs` owns reason icons and the committed-workflow marker |
 | `panels/inspector.rs`, `panels/prelabels.rs` | Context details, annotation controls, filtered suggestions |
 | `prelabel_flow.rs`, `live/prelabels.rs` | Explicit model choice, item-scoped retained-hint defaults, independent current/queued hint requests, cancellation, generation invalidation, admin runs and reset, model-check request ownership |
-| `prelabel_review.rs` | Pending editable model objects, confirmation/deletion, sequence selection and progress; shared annotation history and browser drafts retain local changes |
-| `panels/review_context_bar.rs`, `review_context.rs` | Exact-target identity, type, phase, version and context height |
+| `prelabel_review.rs` | Pending editable prelabels, confirmation/deletion, sequence selection and progress; shared annotation history and browser drafts retain local changes |
+| `panels/review_context_bar.rs`, `review_context.rs` | Shared context summary/layout and height; exact review target identity, type, phase and version |
 | `panels/overlays.rs` | Tutorial, recovery, transitions, settings, discard decisions |
 | `review_corrections.rs` | Accumulated drafts, canvas previews, immutable retries, object/disposition editing |
 | `review_revision.rs` | Locally staged replacement decisions and stable commit retries |
@@ -125,7 +130,11 @@ bar presentation includes the current confirmation action and object progress.
 
 ## Assignment navigation and review
 
-The review context bar is passive text and a submitter avatar. Panel toggles own
+Annotation and Review share the measured two-line context summary and centered
+canvas-control layout. Workflow and Inspector toggles stay at the left and right
+edges. Each workflow projects its own progress, type and class into retained bar
+presentation; image transitions retain the summary and control geometry together.
+Review additionally shows the submission author avatar. The summary is passive text. Panel toggles own
 Inspector opening and focus return. Profile presentation loads with review images
 through `get_review_submitters` and the existing request/epoch gate. It matches
 image, workflow and authoritative submitter ID before using public profile data.
@@ -209,7 +218,7 @@ not enlarged when rendered, hit-tested, or edited at deep zoom. Workspace
 preferences are not overwritten while dataset/assignment loading or restoration
 is pending, so a restored deep view survives asynchronous browser startup.
 
-Automatic annotation focus is limited to pending/accepted model objects and
+Automatic annotation focus is limited to pending/accepted prelabels and
 migration companions. Manually drawn boxes keep the current zoom and pan even
 after prelabel review has started; existing explicit Refocus remains available
 during prelabel review.
@@ -432,13 +441,23 @@ Review overview box additions retain their correction editor after staging,
 matching skeleton additions. Further edits remain local until review submission.
 Blank-canvas placement can start another object after retaining the current one.
 
+Migration annotation previews keypoint placement from primary press through drag,
+then sends the final clamped position to the workflow on release. Escape, lost
+pointer input, read-only state, and view gestures cancel the preview. A guided
+one-keypoint object's blank-canvas press repositions its existing point while
+preserving its visibility and object identity. Multi-keypoint placement order
+and explicit guide confirmation remain unchanged.
+
 Migration full-image confirmation starts a missing-object skeleton on a blank
-canvas click and selects existing objects directly. No Add missing object or
-Edit added object buttons are shown. After a complete draft, the next blank click
-saves it through the existing migration command and starts the next object only
+canvas press and release and selects existing objects directly. No Add missing
+object or Edit added object buttons are shown. After a complete one-keypoint
+draft, the next blank placement saves it through the existing migration command
+and starts the next object only
 after success. Selecting another object uses the same save-before-switch path.
-The reducer retains the pending canvas action and draft on failure for retry;
-assignment completion still requires explicit confirmation. Existing objects
+The reducer retains the final dragged position in the pending canvas action and
+the current draft on failure for retry. Multi-keypoint drafts require explicit
+object confirmation before starting another object. Assignment completion still
+requires explicit confirmation. Existing objects
 retain selection priority. Completed drafts remain editable before
 explicit confirmation, with placed-point visibility controls for both guided and
 missing-object drafts. These controls preserve migration dirty-state ownership.
