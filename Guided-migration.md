@@ -35,15 +35,40 @@ older passes stay historical.
 
 ## Add a missing object
 
+A prominent blue double frame around the canvas marks the full-image scan phase
+in migration annotation and review. It appears after the last object advances to
+full-image confirmation, including workflows with no imported guides. Scan for
+missing objects before finishing. Zooming or panning within this phase keeps the
+frame visible; fitting an unfinished object to the image does not activate it.
+Returning to a focused guide or review item clears it. The frame remains outside
+the image and is hidden when the preview is unavailable.
+
+Entering the scan phase briefly contracts the image and its annotations together,
+rebounds once, and settles within 450 ms. The frame brightens on entry and settles
+to blue. Motion never changes saved zoom, pan, or annotation coordinates. Pointer,
+zoom, and keyboard input stop the transition; remaining in the scan phase does
+not replay it. Reduced-motion preferences, including changes while running,
+show the persistent frame without motion. Integrations without a motion preference
+adapter also use this static presentation.
+
 In the full-image view, tap blank image space to start a skeleton for an object
 without an imported guide. Creation and editing need no mode buttons: existing
 objects take selection priority, and clicking one opens it for editing. After the
 last keypoint, the draft remains editable: drag points or use Visible/Occluded
-controls when permitted by the task. Click empty canvas again to save that complete
-object and start another. Selecting another object also saves the current valid
-changes first. Incomplete objects must be finished or discarded before switching.
-Failed saves preserve the current draft and resume the clicked action after a
-successful retry. Saving objects does not confirm or finish the image.
+controls when permitted by the task. For a one-keypoint schema, clicking empty
+canvas again confirms the current object and starts another at the clicked
+location. For schemas with multiple keypoints, explicitly save the completed
+skeleton before starting another object or selecting a different one. Unchanged
+previously saved objects can be left without another confirmation. Failed saves
+preserve the draft; a pending one-keypoint placement resumes after successful
+retry. Saving objects does not confirm or finish the image. Use Submit at the
+bottom right to complete full-image confirmation, including images without guides.
+
+Delete or Remove added object removes the whole selected added skeleton. An
+unsaved addition is discarded locally and immediately returns to the overview.
+A saved addition returns to the overview after the server accepts its deletion;
+failed deletion keeps the editor available for retry. Successful deletion needs
+no separate discard step. Undo last keypoint still removes one keypoint at a time.
 
 The overview keeps its canvas view when selecting added objects. Refocus remains
 available explicitly. The same visibility controls apply to placed points in

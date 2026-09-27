@@ -93,6 +93,8 @@ the user workflow.
   overlay is active; it blocks background input, and Escape reaches it first.
 - Constrain overlays to the viewport and keep decisions reachable by scrolling
   the whole surface on short screens. Blocking drawers follow the same rules.
+- In compact shortcut settings, place action labels above binding controls and
+  wrap long bindings. Keep the save/cancel row at its content height.
 - Popup menus and drawers suppress workspace shortcuts. Consume captured
   keyboard events before other controls process them.
 - Use a danger action plus concise confirmation for destructive work. Never use
@@ -179,6 +181,18 @@ has been recorded.
   near the canvas; prefer compact object summaries over coordinate-heavy
   labels. Show source images without a grid overlay in annotation, review, and
   migration canvases.
+- **Migration scan phase:** mark full-image annotation and review with a persistent
+  four-point information-blue outer frame and one-point light inner frame. Keep
+  a dark gap and an eight-point gutter outside the canvas in both focused and
+  overview phases, so the cue adds no image occlusion or phase-dependent layout
+  shift. The double-frame shape distinguishes it from object selection, warnings,
+  errors, and keyboard focus. It follows workflow phase rather than zoom and
+  adds no visible text. Hide it without an image preview. On phase entry, briefly
+  brighten the frame and contract the image and overlays together by about eight
+  percent, with one rebound and a small settle within 450 ms. Keep the animation
+  inside the image bounds and out of persisted view preferences. User input stops
+  it; zooming within the phase does not restart it. Respect reduced motion, with
+  the static frame as the default when no platform preference adapter is present.
 - **Image overlays:** use filled circles for visible keypoints and hollow
   diamonds for occluded keypoints in saved annotations, active drafts, reviewer
   corrections, and migration. Not-present keypoints have no image marker or
@@ -205,9 +219,12 @@ has been recorded.
   Final checks say "Final check / Full image" and omit object-only fields; excluded
   migration targets use disposition versions. Actual edits show base version and
   unsaved input. Opening an item alone is not a correction.
-  The second-bar indicator leads with position or Image overview and toggles
-  Inspector, which starts closed. Size it to measured text/icon width; truncate
-  identity with full accessible details, but wrap type and phase. The shell
+  The passive second-bar summary leads with position or Image overview and the
+  submission author's profile avatar. Inspector starts closed and has its own
+  toggle beside Workflow. Reuse cached avatars with initials or unknown-author
+  fallback, and expose submitter identity in hover and accessible text. Size the
+  summary to measured text/avatar width. Lead its second line with annotation
+  type and truncate long workflow identity with full accessible details. The shell
   reserves their actual height. Same-view image loads retain the complete
   previous bar presentation, including control placement and summary dimensions.
   Identity, phase and actions update together when the next image is ready.
@@ -217,7 +234,10 @@ has been recorded.
   new phase. The global header keeps its navigation, utilities and layout during
   loads. The dataset inspector reserves its context row during initial gallery
   loading and retains fixed controls across image loads.
-  On Compact, keep Inspector, Refocus, Fit, and Workflow in one top row. Keep
+  On Compact, put the summary above one row containing Refocus, Fit, Workflow,
+  and Inspector. Keep this region compact enough to retain usable canvas height
+  on short screens. The passive summary is not a keyboard focus stop; Inspector
+  receives focus back after its drawer closes. Keep
   Previous image, Previous object, Discard changes, and Skip visible above the
   bottom row, with Next object/Overview on the left and the decision on the right. Added migration objects also expose
   Remove item. Icon fallback retains full names/tooltips. Short empty states scroll.
@@ -414,3 +434,14 @@ accompanied by textual status in its accessible name and details.
 Check one and many users, overflow, long handles and dataset names, missing and
 failed photos, initial loading, connection loss/recovery, saving/unsaved work,
 application errors, and keyboard activation.
+
+## Shortcut editor
+
+Group each shortcut category once. Match ordinary button vocabulary and expose
+context-dependent button names in searchable help. Keep current binding and reset
+controls visually separate from bounded, wrapping text; stack them below text
+when columns would crowd. Long key combinations must wrap without obscuring names
+or descriptions. Keep compact footer decisions adjacent rather than distributing
+them through the available height. Conflict feedback names the other action and
+workspace context, with a filter to locate the affected rows. Verify text/control
+non-intersection and scroll reachability as well as viewport containment.

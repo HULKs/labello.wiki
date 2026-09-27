@@ -112,16 +112,37 @@ framework belongs here.
 Pending prelabel objects are projected into the normal canvas and object selector,
 but remain outside `work.annotations` and annotation save commands. Confirmation
 transfers one object's edited geometry and its original signed evidence into the
-annotation draft. Deletion records a local dismissal and advances. The normal
-history snapshot includes pending objects, so Undo/Redo retains their geometry and
-selection. Browser annotation drafts store pending objects in a separate optional
-field and remain recoverable after autosaving confirmed work. Older drafts default
+annotation draft. Deleting a pending box marks its local object deleted, hides its
+canvas geometry, and preserves selection and view until explicit confirmation
+records the dismissal and advances. Pending skeleton deletion still advances
+immediately. The normal history snapshot includes pending objects, so Undo/Redo
+retains their geometry, pending deletions, and selection. Browser annotation drafts
+store pending objects in a separate optional field and remain recoverable after autosaving confirmed work. Older drafts default
 to no pending objects; older clients cannot mistake the separate field for accepted
 annotations. Model and generation checks gate visibility and confirmation after
 recovery. Submission cannot bypass visible pending objects. The retained workspace
 bar presentation includes the current confirmation action and object progress.
 
 ## Assignment navigation and review
+
+The review context bar is passive text and a submitter avatar. Panel toggles own
+Inspector opening and focus return. Profile presentation loads with review images
+through `get_review_submitters` and the existing request/epoch gate. It matches
+image, workflow and authoritative submitter ID before using public profile data.
+Ordinary review uses `ReviewRound.submitted_by`; migration review uses the current
+confirmation author. Profile-request failure falls back to the known submitter ID
+without blocking review. Missing submission provenance reads Submitter unavailable.
+Retained image-loading presentation includes the avatar and attribution, and is
+cleared with the same view/workflow/account scope as the rest of the bar.
+
+`app/support.rs` consumes completion shortcuts including their repeat events,
+but dispatches only fresh key presses. `app/shortcuts.rs` applies this to
+NextImage, review approval/rejection, and prelabel acceptance/discard. The egui
+held-key state survives item changes, loading, errors, and modal guards; no
+per-item cooldown or rearming is used. After shortcut dispatch, `app/shell.rs`
+removes repeated Space/Enter events before focused controls render, including
+dialogs and overflow menus. Text editing retains repeat input, as do unrelated
+shortcuts. Pointer controls retain their normal single-click activation.
 
 `app/transitions.rs` gates view, About, and workflow changes. Untouched work releases
 before navigation; failure keeps the workspace. Pending navigation blocks edits
@@ -421,3 +442,10 @@ assignment completion still requires explicit confirmation. Existing objects
 retain selection priority. Completed drafts remain editable before
 explicit confirmation, with placed-point visibility controls for both guided and
 missing-object drafts. These controls preserve migration dirty-state ownership.
+
+Shortcut display names, button-name aliases, category ordering and conflict-context
+copy live in `panels.rs`; the settings renderer in `panels/overlays.rs` uses that
+catalog for display and search. This presentation catalog does not change domain
+action IDs, conflict eligibility, dispatch or persisted bindings. Row text receives
+bounded width before controls, with stacked controls below 600 content points.
+The existing shortcut draft/save/reducer owner remains authoritative for settings.
