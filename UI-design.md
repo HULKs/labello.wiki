@@ -51,6 +51,32 @@ qualify a term; compact synonyms must be listed in the glossary.
   app bar, replace all of them with one modal left-drawer trigger. The drawer
   owns its dismiss action, closes after navigation, and restores focus to its
   trigger when dismissed without navigation.
+  In the collapsed header, keep the dataset pill in the space left after the
+  navigation trigger, streak, connection dot, and workspace presence. Bound avatar
+  overflow so it cannot consume the dataset's share; let the pill expand and retain
+  its full name in a tooltip and accessible label. At very narrow effective widths
+  such as 200% mobile browser zoom, move the streak into the drawer to preserve
+  presence, connection, and navigation targets. Drawer destinations retain their
+  wide-bar order. Utilities read Statistics, Settings, contextual Tutorial, Admin,
+  then Setup, subject to access. Account identity and Sign out come last. Use aligned
+  icon/label rows with shared selection and focus states. Inspect uses stacked
+  image frames with landscape details in both the bar and drawer.
+- Collapsed navigation places its menu button on the left. Dataset pills use
+  available space up to the natural text width plus padding; truncate only when
+  the name does not fit.
+- The second bar measures progress and its controls before stacking. Keep six-point
+  vertical frame padding at every width, including stacked compact bars. Use one
+  control row when the summary fits between the edge panel toggles and canvas
+  controls. Compact item progress uses `3 / 12`; complete item/phase wording stays
+  in the accessible description and tooltip. Use the shared task-type icon
+  beside progress and workflow identity at every width; keep the full task-type
+  name in the tooltip and accessible description.
+  Keep workflow/type/class context and
+  review attribution in the summary. Stack only when progress, attribution, or
+  enlarged text needs more room; retain every control and its 44-point target.
+  If the control group cannot fit between the panel toggles, put it beneath them.
+  On short compact workspaces, use six-point outer canvas gutters vertically to
+  retain image space; keep the migration canvas's inner scan gutter fixed.
 - Render each action once per layout. Keep primary work actions visible and move
   secondary actions to overflow when space is limited.
 - Wide work views use workflow, canvas, and inspector panes; Medium and Compact
@@ -311,25 +337,33 @@ has been recorded.
 - **Statistics:** use a bar-chart icon in the app bar's right-side utility group,
   with a 44-point target, an `Open statistics` accessible name, and a tooltip.
   Keep a labeled Statistics action in the collapsed navigation drawer.
-  Open a dataset-scoped modal above the current workspace or
-  setup. Opening, refreshing, and closing it preserve the assignment, image,
+  Open a statistics modal above the current workspace or Setup, including
+  when no dataset has been opened. Place a bounded, keyboard-accessible
+  Statistics for selector in the fixed modal header, offering individual authorized
+  datasets and All accessible datasets. Scope selection preserves the work
+  dataset and assignment. Group aggregate task/class breakdowns by source dataset;
+  keep balance and scoring-focus information in individual dataset views. Opening, refreshing, and closing it preserve the assignment, image,
   draft, selection, canvas transform, and workspace epoch. Continue legitimate
   in-flight workflow results and expose recovery when ownership becomes invalid.
   Block background input, provide Close and Escape dismissal, restore focus to
   the invoking control, and constrain the content to a scrollable viewport.
-  Keep real data visible during refresh, order columns by the workflow, align
-  numeric comparisons, and expose an accessible value for every chart item.
+  Refresh silently without a refresh button or routine update timestamp; retain
+  loading, failure, and retry states. Keep real data visible during refresh,
+  order columns by the workflow, align numeric comparisons, and expose an
+  accessible value for every chart item.
   Lead with the full-width score podium and rankings, then Daily activity,
   dataset totals, assignment balance, task/class breakdowns, and throughput.
   Keep Score first in metric choices and its podium expanded on mobile. Put
   other highlights below Rankings in a disclosure; stack chart cards below
   850 content points, retaining values, units, and empty states.
-  Keep period controls beside activity and rankings; they share
-  the selected period. Provide a keyboard- and touch-operated Activity day
-  selector and Previous/Next day buttons with visible counts, alongside calendar
-  hover details. At enlarged browser zoom, stack the modal header and selector
-  labels. Compact rankings use a bounded sort picker, a 44-point direction
-  button, and wrapping score-first summaries. Keep flame and day count beside each contributor. Keep history
+  Put the Leaderboard heading and Leaderboard/History graph switch on one row,
+  with the period selector aligned right. Omit the visible Period label and date
+  range caption; retain the selector's accessible name and UTC tooltip. Wrap these
+  controls on narrow screens. Activity and rankings share the selected period.
+  Provide a keyboard- and touch-operated Activity day selector and Previous/Next
+  day buttons with visible counts, alongside calendar hover details. At enlarged
+  browser zoom, stack the modal header controls. Compact rankings use a bounded
+  sort picker, a 44-point direction button, and wrapping score-first summaries. Keep flame and day count beside each contributor. Keep history
   comparison controls below the metric choices and selected names in bounded rows.
   Show acceptance as a percentage with review counts.
   Show avatars beside names with initials
@@ -390,9 +424,11 @@ confirmation and cancellation apply to this navigation.
 ## Availability fallback feedback
 
 Automatic workflow selection opens a blocking modal titled "Workflow changed".
-Explain that no assignments are currently available in the previous workflow;
-this does not mean all work is permanently complete. Show the previous and new
-task/class names with wrapping text, and emphasize the new workflow. Use one
+Show the previous workflow's captured availability reason as visible wrapping
+text beside the same reason icon used in the workflow selector. Use the generic
+unavailable explanation for missing or mixed reasons; never infer completion
+from temporary unavailability. Show previous and new task/class names and readable
+annotation types with the existing type icons, and emphasize the new workflow. Use one
 44-point primary action, "Acknowledge and continue". Do not provide a close
 control or dismiss on Escape or outside clicks. Work remains blocked until the
 user activates the acknowledgment action.
@@ -444,7 +480,7 @@ dot immediately before the navigation action icons. The signed-in account has no
 separate username label; qualifying active leases include it in presence.
 Navigation icons run right to left: Logout, Home/Setup, authorized Admin,
 shortcut settings, and statistics. Keep the dataset pill centered when space
-permits; on narrow screens it yields to presence. Preserve one header row,
+permits; with collapsed navigation it uses the remaining space beside bounded presence. Preserve one header row,
 primary action targets, canvas space and keyboard focus through resizing.
 
 Avatars are 28 points inside a single focusable target at least 44 points high
@@ -468,7 +504,8 @@ application errors, and keyboard activation.
 
 ## Shortcut editor
 
-Group each shortcut category once. Match ordinary button vocabulary and expose
+Show that shortcuts apply to all datasets. Offer explicit selection of preserved
+legacy settings before the first global save. Group each shortcut category once. Match ordinary button vocabulary and expose
 context-dependent button names in searchable help. Keep current binding and reset
 controls visually separate from bounded, wrapping text; stack them below text
 when columns would crowd. Long key combinations must wrap without obscuring names

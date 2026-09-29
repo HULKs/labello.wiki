@@ -9,7 +9,7 @@ acceptance, and [architecture](https://github.com/HULKs/labello/wiki/Architectur
 | Owner | State |
 | --- | --- |
 | `runtime` | API transport, command queue, responses, active requests, repainting, persistence scheduling, presence |
-| `auth` | Sign-in options, session discovery, server prelabel availability, failures, account-bound recovery |
+| `auth` | Sign-in options, session discovery, server prelabel availability, failures, account-bound recovery, global preference loading and legacy choices |
 | `datasets` | Dataset metadata/users, statistics, leaderboard selection, dataset request identities |
 | `admin` | Filters, snapshots, roles, staged configuration, export |
 | `import` | Wizard, source registration, planning, durable job progress |
@@ -38,7 +38,7 @@ inspector. See the [product glossary](https://github.com/HULKs/labello/wiki/Prod
 | Module | Responsibility |
 | --- | --- |
 | `setup.rs` | Login, advanced connection, pre-authentication About, dataset setup and schema-copy preview |
-| `panels/app_bar.rs` | Measured global navigation, utilities, account controls, drawer collapse; remains visible during loading |
+| `panels/app_bar.rs` | Measured global navigation, expanding collapsed-header dataset identity, bounded presence, grouped navigation drawer; remains visible during loading |
 | `panels/loading_bars.rs` | Scoped retained bars and validated inspector context during image loads |
 | `app/shell.rs` | Layout, persistent bottom action panel, resize repaint |
 | `panels/workspace.rs` | Canvas area, second-bar context, canvas controls |
@@ -48,7 +48,7 @@ inspector. See the [product glossary](https://github.com/HULKs/labello/wiki/Prod
 | `panels/inspector.rs`, `panels/prelabels.rs` | Context details, annotation controls, filtered suggestions |
 | `prelabel_flow.rs`, `live/prelabels.rs` | Explicit model choice, item-scoped retained-hint defaults, independent current/queued hint requests, cancellation, generation invalidation, admin runs and reset, model-check request ownership |
 | `prelabel_review.rs` | Pending editable prelabels, confirmation/deletion, sequence selection and progress; shared annotation history and browser drafts retain local changes |
-| `panels/review_context_bar.rs`, `review_context.rs` | Shared context summary/layout and height; exact review target identity, type, phase and version |
+| `panels/review_context_bar.rs`, `review_context.rs` | Measured inline/stacked context summary, compact progress presentation and height; exact review target identity, type, phase and version |
 | `panels/overlays.rs` | Tutorial, recovery, transitions, settings, discard decisions |
 | `review_corrections.rs` | Accumulated drafts, canvas previews, immutable retries, object/disposition editing |
 | `review_revision.rs` | Locally staged replacement decisions and stable commit retries |
@@ -414,9 +414,11 @@ validity. See [administration](https://github.com/HULKs/labello/wiki/Dataset-adm
 
 Work owns pending automatic-workflow changes separately from transient runtime
 errors and saved workflow reasons. An accepted availability fallback captures the
-old/new task and class identities. A blocking modal explains that no assignments
-are currently available in the previous workflow and requires explicit
-acknowledgment before claiming work in the new workflow. Rendering, loading,
+old/new task, class and annotation-type identities together with the previous
+workflow's structured availability reason. Later refreshes cannot rewrite this
+snapshot. Missing reasons use the generic unavailable category. A blocking modal
+renders the captured explanation and existing reason/type icons and requires
+explicit acknowledgment before claiming work in the new workflow. Rendering, loading,
 queue refresh, retries, Escape, and outside clicks cannot acknowledge it.
 The shell disables background controls and workspace shortcuts while it is
 pending, including the first frame. The modal starts without focusing its action,
@@ -516,3 +518,30 @@ catalog for display and search. This presentation catalog does not change domain
 action IDs, conflict eligibility, dispatch or persisted bindings. Row text receives
 bounded width before controls, with stacked controls below 600 content points.
 The existing shortcut draft/save/reducer owner remains authoritative for settings.
+
+
+## Global preferences and statistics scope
+
+`preferences.rs` owns account preference loading and the legacy-source selector.
+The existing shortcut draft/save reducer remains the editing owner. Global loads
+use account-bound requests without dataset identity. Accepted loads preserve an
+already edited settings draft. Dataset loads do not replace shortcuts; they ensure
+account preferences have loaded.
+Workspace/authentication invalidation rejects obsolete requests.
+
+`statistics/overview.rs` owns the modal's independent scope, request identity,
+remote state and authorized dataset projections. `datasets.stats` remains the
+active dataset projection used by the workspace streak. Scope selection starts
+no workspace epoch and never replaces work metadata, annotations or assignments.
+The domain aggregates counts, raw score components and contributor UTC days;
+rankings, acceptance percentages and streaks derive from that combined history.
+Matching task/class identifiers remain in separate source-dataset breakdowns.
+Global views omit dataset scoring multipliers, focus and assignment balance.
+
+The active dataset keeps its existing coalesced refresh path. Other scopes refresh
+through the overview owner while the modal is visible. Scope changes clear the
+old view before loading; accepted failures clear overview data because its
+authorized membership could have changed. Authentication/workspace invalidation
+clears the overview and dismisses the modal. The global endpoint fails closed
+rather than returning partial aggregates. Dataset reads are sequential; there is
+no cross-dataset atomic snapshot or large-server performance guarantee.
