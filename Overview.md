@@ -6,10 +6,6 @@ Labello is a browser-based image annotation system for bounding boxes and
 poses. It combines a Svelte web client with a Rust API and stores images,
 annotations, reviews, and audit history on the filesystem.
 
-> **Release status:** this tree is the rewrite candidate. It has not been deployed, and
-> its [release gates](https://github.com/HULKs/labello/wiki/Release-and-deployment#release-gates) are open. Production still runs
-> the previous client.
-
 [Documentation](https://github.com/HULKs/labello/wiki/Home) · [GitHub Wiki](https://github.com/HULKs/labello/wiki) ·
 [Contributing](https://github.com/HULKs/labello/wiki/Contributing) · [Issues](https://github.com/HULKs/labello/issues)
 
